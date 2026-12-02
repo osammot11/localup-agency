@@ -29,6 +29,7 @@
                 <h1>Richieste dalle landing</h1>
                 <p class="intro">Consulta i contatti ricevuti da tutte le pagine Local Up.</p>
                 <a class="admin-setting-link" href="{{ route('admin.google-sheets.show') }}">Impostazioni Google Sheets →</a>
+                <a class="admin-setting-link" href="{{ route('admin.blocked-ips.index') }}">Indirizzi IP bloccati →</a>
             </div>
             <div class="count-card"><strong>{{ $leads->total() }}</strong><span>{{ $search !== '' || $source !== '' ? 'risultati' : 'contatti totali' }}</span></div>
         </div>

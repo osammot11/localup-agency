@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
+use App\Services\LeadIpBlocker;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -34,7 +35,7 @@ class LeadController extends Controller
             ->header('Cache-Control', 'private, no-store, max-age=0');
     }
 
-    public function show(Request $request, Lead $lead): Response
+    public function show(Request $request, Lead $lead, LeadIpBlocker $ipBlocker): Response
     {
         $filters = $this->filters($request, true);
         $search = trim($filters['q'] ?? '');
@@ -47,8 +48,9 @@ class LeadController extends Controller
         $previousId = (clone $query)->where('leads.id', '>', $lead->id)->orderBy('leads.id')->value('leads.id');
         $nextId = (clone $query)->where('leads.id', '<', $lead->id)->orderByDesc('leads.id')->value('leads.id');
         $metaStatus = DB::table('meta_events')->where('lead_id', $lead->id)->latest('created_at')->value('status');
+        $blockedIpId = $ipBlocker->blockedId($lead->ip_address);
 
-        return response()->view('admin.lead', compact('lead', 'previousId', 'nextId', 'metaStatus', 'context'))
+        return response()->view('admin.lead', compact('lead', 'previousId', 'nextId', 'metaStatus', 'blockedIpId', 'context'))
             ->header('Cache-Control', 'private, no-store, max-age=0');
     }
 

@@ -11,13 +11,21 @@ use Throwable;
 
 class LandingLeadService
 {
+    public function __construct(private LeadIpBlocker $ipBlocker) {}
+
     public function submit(Request $request, array $data, string $source, string $landingRoute, bool $isPreview = false): RedirectResponse
     {
         unset($data['website'], $data['consenso']);
 
-        $lead = Lead::create($data + ['source' => $source, 'consented_at' => now()]);
         $formAnchor = $request->input('_form_placement') === 'hero' ? '#modulo-hero' : '#modulo';
         $redirect = redirect(route($landingRoute, ['success' => 1]).$formAnchor);
+        $ipAddress = $this->ipBlocker->normalize($request->ip());
+
+        if ($this->ipBlocker->blockedId($ipAddress) !== null) {
+            return $redirect;
+        }
+
+        $lead = Lead::create($data + ['source' => $source, 'consented_at' => now(), 'ip_address' => $ipAddress]);
 
         if ($isPreview) {
             return $redirect;

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BlockedLeadIpController;
 use App\Http\Controllers\Admin\GoogleSheetsController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\AntiquesLandingController;
@@ -88,6 +89,10 @@ Route::post('/admin/login', [AuthController::class, 'login'])->middleware('throt
 Route::middleware(['auth', 'can:view-admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', [LeadController::class, 'index'])->name('leads.index');
     Route::get('/leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
+    Route::get('/blocked-ips', [BlockedLeadIpController::class, 'index'])->name('blocked-ips.index');
+    Route::post('/blocked-ips', [BlockedLeadIpController::class, 'store'])->name('blocked-ips.store');
+    Route::delete('/blocked-ips/{blockedIp}', [BlockedLeadIpController::class, 'destroy'])
+        ->whereNumber('blockedIp')->name('blocked-ips.destroy');
     Route::get('/google-sheets', [GoogleSheetsController::class, 'show'])->name('google-sheets.show');
     Route::post('/google-sheets', [GoogleSheetsController::class, 'update'])->name('google-sheets.update');
     Route::post('/google-sheets/sync', [GoogleSheetsController::class, 'sync'])
